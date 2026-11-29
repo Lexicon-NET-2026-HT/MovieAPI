@@ -66,6 +66,36 @@ namespace MovieAPI.Migrations
                     b.ToTable("Movies");
                 });
 
+            modelBuilder.Entity("MovieAPI.Models.MovieDetails", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Budget")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Synopsis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId")
+                        .IsUnique();
+
+                    b.ToTable("MovieDetails");
+                });
+
             modelBuilder.Entity("MovieAPI.Models.Movie", b =>
                 {
                     b.HasOne("MovieAPI.Models.Genre", "Genre")
@@ -77,9 +107,25 @@ namespace MovieAPI.Migrations
                     b.Navigation("Genre");
                 });
 
+            modelBuilder.Entity("MovieAPI.Models.MovieDetails", b =>
+                {
+                    b.HasOne("MovieAPI.Models.Movie", "Movie")
+                        .WithOne("Details")
+                        .HasForeignKey("MovieAPI.Models.MovieDetails", "MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("MovieAPI.Models.Genre", b =>
                 {
                     b.Navigation("Movies");
+                });
+
+            modelBuilder.Entity("MovieAPI.Models.Movie", b =>
+                {
+                    b.Navigation("Details");
                 });
 #pragma warning restore 612, 618
         }

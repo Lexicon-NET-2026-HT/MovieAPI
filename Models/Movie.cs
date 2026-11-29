@@ -8,8 +8,10 @@
         public int Duration { get; set; }   // Minuter
 
         // Främmande nyckel till Genre
-        public int GenreId { get; set; }
-        public Genre Genre { get; set; } = null!;
+        public int GenreId { get; set; }    // FK
+        public Genre Genre { get; set; } = null!;   // Navigation property
+
+        public MovieDetails? Details { get; set; }
 
     }
 }

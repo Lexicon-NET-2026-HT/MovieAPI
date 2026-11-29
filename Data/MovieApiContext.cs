@@ -15,5 +15,14 @@ namespace MovieAPI.Data
         // Varje DbSet representerar en tabell i databasen. 
         public DbSet<Movie> Movies => Set<Movie>();
         public DbSet<Genre> Genres => Set<Genre>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Konfigurera relationen mellan Movie och Genre
+            modelBuilder.Entity<Movie>()
+                .HasOne(m => m.Details)
+                .WithOne(d => d.Movie)
+                .HasForeignKey<MovieDetails>(d => d.MovieId);   // FK ligger på MovieDetails-tabellen
+        }
     }
 }
