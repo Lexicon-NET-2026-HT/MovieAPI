@@ -25,7 +25,7 @@ namespace MovieAPI.Extensions
                     Synopsis = "Efter ett misslyckat rån där polisen överraskar dem, flyr en grupp kriminella till en lagerlokal.",
                     Language = "Engelska",
                     Budget = 10000000m
-                    },
+                    },                                                                                                              
                     Actors = new Actor[]
                     {
                       new Actor
