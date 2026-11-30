@@ -13,5 +13,7 @@
 
         public MovieDetails? Details { get; set; }
 
+        public ICollection<Review> Reviews { get; set; } = new List<Review>();
+
     }
 }

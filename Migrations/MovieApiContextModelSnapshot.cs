@@ -96,6 +96,35 @@ namespace MovieAPI.Migrations
                     b.ToTable("MovieDetails");
                 });
 
+            modelBuilder.Entity("MovieAPI.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("Review");
+                });
+
             modelBuilder.Entity("MovieAPI.Models.Movie", b =>
                 {
                     b.HasOne("MovieAPI.Models.Genre", "Genre")
@@ -118,6 +147,17 @@ namespace MovieAPI.Migrations
                     b.Navigation("Movie");
                 });
 
+            modelBuilder.Entity("MovieAPI.Models.Review", b =>
+                {
+                    b.HasOne("MovieAPI.Models.Movie", "Movie")
+                        .WithMany("Reviews")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("MovieAPI.Models.Genre", b =>
                 {
                     b.Navigation("Movies");
@@ -126,6 +166,8 @@ namespace MovieAPI.Migrations
             modelBuilder.Entity("MovieAPI.Models.Movie", b =>
                 {
                     b.Navigation("Details");
+
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }
