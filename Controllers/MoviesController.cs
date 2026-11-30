@@ -17,7 +17,14 @@ public class MoviesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
     {
-        return await _context.Movies.ToListAsync();
+        // Returnerar alla filmer i databasen innan vi använder DTO: er
+        var movies = await _context.Movies
+            .Include(m => m.Genre)
+            .Include(m => m.Details)
+            .Include(m => m.Reviews)
+            .Include(m => m.Actors)
+            .ToListAsync();
+        return movies;
     }
 
     // GET: api/Movie/5
