@@ -1,6 +1,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using MovieAPI.Data;
+using MovieAPI.Extensions;
 
 namespace MovieAPI
 {
@@ -31,10 +32,16 @@ namespace MovieAPI
                 app.MapOpenApi();
             }
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<MovieApiContext>();
+                context.Database.Migrate(); //Skapar databasen om den inte finns och applicerar eventuella migrations
+                SeedData.Initialize(context); //Seedar databasen med initial data
+            }
+
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
