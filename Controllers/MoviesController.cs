@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieAPI.Models;
 using MovieAPI.Data;
+using MovieAPI.DTOs;
+using MovieAPI.Models;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -15,31 +16,94 @@ public class MoviesController : ControllerBase
 
     // GET: api/Movie
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
+    public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovie()
     {
-        // Returnerar alla filmer i databasen innan vi använder DTO: er
+        // Returnerar alla filmer i databasen med DTO: er
         var movies = await _context.Movies
-            .Include(m => m.Genre)
-            .Include(m => m.Details)
-            .Include(m => m.Reviews)
-            .Include(m => m.Actors)
+            //.Include(m => m.Genre)
+            //.Include(m => m.Details)
+            //.Include(m => m.Reviews)
+            //.Include(m => m.Actors)
+            .Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration,
+                Genre = m.Genre.Name
+            })
             .ToListAsync();
-        return movies;
+        return Ok(movies);
     }
 
     // GET: api/Movie/5
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Movie>> GetMovie(int id)
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<MovieDto>> GetMovie(int id)
     {
-        var movie = await _context.Movies.FindAsync(id);
+        var movie = await _context.Movies
+            .AsNoTracking()
+            .Where(m => m.Id == id)
+            .Select(m => new MovieDto   
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration
+            })
+            .FirstOrDefaultAsync();
 
         if (movie == null)
         {
             return NotFound();
         }
 
-        return movie;
+        return Ok(movie);
     }
+
+    // GET: api/Movie/{id}/details
+    [HttpGet("{id:int}/details")]   
+    public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(int id)
+    {
+        var movie = await _context.Movies
+            .AsNoTracking()
+            .Where(m => m.Id == id)
+            .Select(m => new MovieDetailDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration,
+                Genre = m.Genre.Name,
+                Synopsis = m.Details != null ? m.Details.Synopsis : string.Empty,
+                Language = m.Details != null ? m.Details.Language : string.Empty,
+                Budget = m.Details != null ? m.Details.Budget : 0,
+
+
+                Reviews = m.Reviews.Select(r => new ReviewDto
+                {
+                    Id = r.Id,
+                    ReviewerName = r.ReviewerName,
+                    Rating = r.Rating,
+                    Comment = r.Comment
+                }).ToList(),
+
+                Actors = m.Actors.Select(a => new ActorDto
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    BirthYear = a.BirthYear
+                }).ToList() 
+
+            })
+            .FirstOrDefaultAsync();
+
+        if (movie == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(movie);
+    }   
 
     // PUT: api/Movie/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
@@ -75,12 +139,47 @@ public class MoviesController : ControllerBase
     // POST: api/Movie
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Movie>> PostMovie(Movie movie)
+    public async Task<ActionResult<MovieCreateDto>> PostMovie(MovieCreateDto dto)
     {
+
+        // Kontrollera att genren finns, annars får vi ett FK-fel i databasen
+        var genre = await _context.Genres.FindAsync(dto.GenreId);
+        if (genre is null)
+        {
+            return BadRequest($"Genre med id {dto.GenreId} finns inte.");
+        }
+
+        // Mappa DTO -> Movie-entitet. Id sätts automatiskt av databasen.
+        var movie = new Movie
+        {
+            Title = dto.Title,
+            Year = dto.Year,
+            Duration = dto.Duration,
+            GenreId = dto.GenreId,
+            Details = new MovieDetails
+            {
+                Synopsis = dto.Synopsis,
+                Language = dto.Language,
+                Budget = dto.Budget
+            }
+        };
+
         _context.Movies.Add(movie);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetMovie", new { id = movie.Id }, movie);
+        //  Mappa entiteten till en DTO som returneras i svaret.
+        //  Vi vill inte returnera hela entiteten eftersom den kan innehålla känslig information.
+        var resultDto = new MovieDto
+        {
+            Id = movie.Id,
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            Genre = genre.Name
+        };
+
+        // Returnerar 201 Created med en länk till den nya resursen
+        return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, resultDto);
     }
 
     // DELETE: api/Movie/5
