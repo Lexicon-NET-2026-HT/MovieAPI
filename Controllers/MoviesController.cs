@@ -24,14 +24,21 @@ public class MoviesController : ControllerBase
             //.Include(m => m.Details)
             //.Include(m => m.Reviews)
             //.Include(m => m.Actors)
-            .Select(m => new MovieDto
-            {
-                Id = m.Id,
-                Title = m.Title,
-                Year = m.Year,
-                Duration = m.Duration,
-                Genre = m.Genre.Name
-            })
+            //.Select(m => new MovieDto
+            //{
+            //    Id = m.Id,
+            //    Title = m.Title,
+            //    Year = m.Year,
+            //    Duration = m.Duration,
+            //    Genre = m.Genre.Name
+            //})
+            .Select(m => new MovieDto(
+                m.Id, 
+                m.Title, 
+                m.Year, 
+                m.Genre.Name, 
+                m.Duration
+             ))
             .ToListAsync();
         return Ok(movies);
     }
@@ -43,13 +50,23 @@ public class MoviesController : ControllerBase
         var movie = await _context.Movies
             .AsNoTracking()
             .Where(m => m.Id == id)
-            .Select(m => new MovieDto   
-            {
-                Id = m.Id,
-                Title = m.Title,
-                Year = m.Year,
-                Duration = m.Duration
-            })
+            .Select(m => new MovieDto
+            (
+                m.Id,
+                m.Title,
+                m.Year,
+                m.Genre.Name,
+                m.Duration
+            ))
+
+            //.Select(m => new MovieDto   
+            //{
+            //    Id = m.Id,
+            //    Title = m.Title,
+            //    Year = m.Year,
+            //    Genre = m.Genre.Name,
+            //    Duration = m.Duration
+            //})
             .FirstOrDefaultAsync();
 
         if (movie == null)
@@ -169,14 +186,23 @@ public class MoviesController : ControllerBase
 
         //  Mappa entiteten till en DTO som returneras i svaret.
         //  Vi vill inte returnera hela entiteten eftersom den kan innehålla känslig information.
+        //var resultDto = new MovieDto
+        //{
+        //    Id = movie.Id,
+        //    Title = movie.Title,
+        //    Year = movie.Year,
+        //    Genre = genre.Name,
+        //    Duration = movie.Duration,
+        //};
+
         var resultDto = new MovieDto
-        {
-            Id = movie.Id,
-            Title = movie.Title,
-            Year = movie.Year,
-            Duration = movie.Duration,
-            Genre = genre.Name
-        };
+        (
+            movie.Id,
+            movie.Title,
+            movie.Year,
+            genre.Name,
+            movie.Duration
+        );
 
         // Returnerar 201 Created med en länk till den nya resursen
         return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, resultDto);
