@@ -8,15 +8,16 @@ namespace MovieAPI.DTOs
         [StringLength(100, MinimumLength = 1)]
         public string Title { get; set; } = string.Empty;
         
-        [Required]
         [Range(1800, 2100)]
         public int Year { get; set; }
 
-        [Required]
-        [StringLength(50)]
-        public string Genre { get; set; } = string.Empty;
+        //[Required]
+        //[StringLength(50)]
+        //public string Genre { get; set; } = string.Empty;
 
-        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "GenreId måste vara ett giltigt id.")]
+        public int GenreId { get; set; }
+
         [Range(1, 600)] // Rimlig maxlängd för en film i minuter
         public int Duration { get; set; }
 
@@ -29,8 +30,7 @@ namespace MovieAPI.DTOs
         [StringLength(50)]
         public string Language { get; set; } = string.Empty;
 
-        [Required]
-        [Range(0, double.MaxValue)]
+        [Range(typeof(decimal), "0", "1000000000")]
         public decimal Budget { get; set; }
     }
 }
